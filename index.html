@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da velha</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Jogo da velha</h1>
+    <div id="status">Vez do jogador: X</div>
+
+    <div class="tabuleiro">
+        <div class="celula" data-index="0"></div>
+        <div class="celula" data-index="1"></div>
+        <div class="celula" data-index="2"></div>
+        <div class="celula" data-index="3"></div>
+        <div class="celula" data-index="4"></div>
+        <div class="celula" data-index="5"></div>
+        <div class="celula" data-index="6"></div>
+        <div class="celula" data-index="7"></div>
+        <div class="celula" data-index="8"></div>
+    </div>
+
+    <button id="btn-reiniciar">Reiniciar Jogo</button>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            let jogadorAtual = 'X';
+            let jogoAtivo = true;
+            let tabuleiro = ["", "", "", "", "", "", "", "", ""];
+
+            // Combinações de vitória (índices das células)
+            const combinacoesVitoria = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // Linhas
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // Colunas
+                [0, 4, 8], [2, 4, 6]             // Diagonais
+            ];
+
+            // Função para verificar vitória ou empate
+            function verificarResultado() {
+                let venceu = false;
+
+                for (let i = 0; i < combinacoesVitoria.length; i++) {
+                    const [a, b, c] = combinacoesVitoria[i];
+                    // Verifica se as células A, B e C são iguais e não estão vazias
+                    if (tabuleiro[a] && tabuleiro[a] === tabuleiro[b] && tabuleiro[a] === tabuleiro[c]) {
+                        venceu = true;
+                        break;
+                    }
+                }
+
+                if (venceu) {
+                    $('#status').text(`Parabéns! O jogador ${jogadorAtual} venceu!`);
+                    jogoAtivo = false;
+                    return;
+                }
+
+                // Verifica empate (se não há "" no array)
+                if (!tabuleiro.includes("")) {
+                    $('#status').text("Empate!");
+                    jogoAtivo = false;
+                    return;
+                }
+
+                // Se não venceu nem empatou, troca o turno
+                jogadorAtual = jogadorAtual === 'X' ? 'O' : 'X';
+                $('#status').text(`Vez do jogador: ${jogadorAtual}`);
+            }
+
+            // Evento de clique na célula
+            $('.celula').click(function() {
+                // Pega o índice da célula clicada
+                const index = $(this).data('index');
+
+                // Só permite jogar se a célula estiver vazia e o jogo estiver ativo
+                if (tabuleiro[index] !== "" || !jogoAtivo) {
+                    return;
+                }
+
+                // Atualiza a lógica
+                tabuleiro[index] = jogadorAtual;
+
+                // Atualiza o visual
+                $(this).text(jogadorAtual);
+                $(this).addClass(jogadorAtual.toLowerCase()); // Adiciona classe 'x' ou 'o' para cor
+
+                verificarResultado();
+            });
+
+            // Botão Reiniciar
+            $('#btn-reiniciar').click(function() {
+                jogadorAtual = 'X';
+                jogoAtivo = true;
+                tabuleiro = ["", "", "", "", "", "", "", "", ""];
+                
+                $('#status').text(`Vez do jogador: ${jogadorAtual}`);
+                $('.celula').text("").removeClass('x o'); // Limpa texto e classes de cor
+            });
+        });
+    </script>
+</body>
+</html>
